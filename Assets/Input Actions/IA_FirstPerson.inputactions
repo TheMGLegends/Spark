@@ -47,6 +47,26 @@
                     "priority": 0
                 },
                 {
+                    "name": "Place",
+                    "type": "Button",
+                    "id": "83e40069-f0d5-42f9-9d35-72f63b1cf75c",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
+                },
+                {
+                    "name": "ToggleBuildMode",
+                    "type": "Button",
+                    "id": "bdaa9805-4ccc-48e6-ad2c-749d89c4e3f1",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
+                },
+                {
                     "name": "HotbarSelect",
                     "type": "Value",
                     "id": "00643ba8-478e-4e68-80ee-aef89c1b75c3",
@@ -253,6 +273,28 @@
                     "processors": "",
                     "groups": ";Keyboard & Mouse",
                     "action": "SecondaryInteract",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "921f0838-27ad-4d3e-85ca-4689ad9dfd5a",
+                    "path": "<Mouse>/leftButton",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";Keyboard & Mouse",
+                    "action": "Place",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "71ee2ae1-1e1c-4499-972d-9e6f3c36a14a",
+                    "path": "<Keyboard>/b",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";Keyboard & Mouse",
+                    "action": "ToggleBuildMode",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }

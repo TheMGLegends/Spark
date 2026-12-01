@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.Rendering;
 
 namespace Spark
 {
@@ -13,6 +12,8 @@ namespace Spark
         private readonly List<IElectricalDevice> electricalDevices = new();
 
         public static CircuitSolver Instance { get; private set; }
+
+        public event System.Action OnCircuitChanged;
 
         private void Awake()
         {
@@ -37,7 +38,7 @@ namespace Spark
         {
             if (electricalDevice == null || electricalDevices.Contains(electricalDevice)) { return false; }
 
-            isDirty = true;
+            MarkDirty();
             electricalDevice.OnInternalConnectivityChanged += ElectricalDevice_EventRaised;
             electricalDevices.Add(electricalDevice);
 
@@ -53,7 +54,7 @@ namespace Spark
         {
             if (electricalDevice == null || !electricalDevices.Contains(electricalDevice)) { return false; }
 
-            isDirty = true;
+            MarkDirty();
             electricalDevice.OnInternalConnectivityChanged -= ElectricalDevice_EventRaised;
 
 #if UNITY_EDITOR
@@ -68,7 +69,7 @@ namespace Spark
         {
             if (wire == null || wires.Contains(wire)) { return false; }
 
-            isDirty = true;
+            MarkDirty();
             wire.OnConnected += Wire_EventRaised;
             wire.OnDisconnected += Wire_EventRaised;
             wires.Add(wire);
@@ -80,10 +81,45 @@ namespace Spark
         {
             if (wire == null || !wires.Contains(wire)) { return false; }
 
-            isDirty = true;
+            MarkDirty();
             wire.OnDisconnected -= Wire_EventRaised;
             wire.OnConnected -= Wire_EventRaised;
             return wires.Remove(wire);
+        }
+
+        public bool AreTerminalsConnected(Terminal terminalA, Terminal terminalB)
+        {
+            if (!terminalA || !terminalB || terminalA == terminalB) { return false; }
+
+            HashSet<Terminal> visited = new() { terminalA };
+            Stack<Terminal> pending = new();
+            pending.Push(terminalA);
+
+            while (pending.Count > 0)
+            {
+                Terminal current = pending.Pop();
+                if (current == terminalB) { return true; }
+
+                Wire wire = current.ConnectedWire;
+                if (wire)
+                {
+                    Terminal across = wire.GetOtherTerminal(current);
+                    if (across && visited.Add(across)) { pending.Push(across); }
+                }
+
+                IElectricalDevice device = current.Owner;
+                if (device == null) { continue; }
+
+                foreach (Terminal other in device.Terminals)
+                {
+                    if (other != current && device.CanCurrentPass(current, other) && visited.Add(other))
+                    {
+                        pending.Push(other);
+                    }
+                }
+            }
+
+            return false;
         }
 
         private void EvaluateCircuits()
@@ -154,14 +190,14 @@ namespace Spark
             return reachedDevices;
         }
 
-        private void ElectricalDevice_EventRaised(IElectricalDevice electricalDevice)
-        {
-            isDirty = true;
-        }
+        private void ElectricalDevice_EventRaised(IElectricalDevice electricalDevice) => MarkDirty();
 
-        private void Wire_EventRaised(Wire wire)
+        private void Wire_EventRaised(Wire wire) => MarkDirty();
+
+        private void MarkDirty()
         {
             isDirty = true;
+            OnCircuitChanged?.Invoke();
         }
     }
 }

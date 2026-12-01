@@ -11,13 +11,14 @@ namespace Spark
 
         public Terminal NegativeTerminal => negativeTerminal;
 
-        public void OnPlace(RaycastHit hit, Transform playerTransform)
+        public void OnPlace(RaycastHit hit, Player player)
         {
-            if (hit.normal != Vector3.up) { Destroy(gameObject); return; }
+            if (!player || hit.normal != Vector3.up) { return; }
 
-            Vector3 forward = -playerTransform.forward;
+            Vector3 forward = -player.transform.forward;
             Vector3 upward = hit.normal;
 
+            player.ReleaseHeldItem();
             transform.SetPositionAndRotation(hit.point, Quaternion.LookRotation(forward, upward));
         }
 

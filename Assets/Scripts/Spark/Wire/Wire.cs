@@ -21,10 +21,12 @@ namespace Spark
         public Terminal TerminalA => terminalA;
         public Terminal TerminalB => terminalB;
         public bool IsFullyConnected => terminalA && terminalB;
+        public bool IsPartiallyConnected => terminalA || terminalB;
         public CircuitRole WireType => wireType;
 
         public SplineContainer SplineContainer => splineContainer;
         public SplineExtrude SplineExtrude => splineExtrude;
+        public Player Holder { get; set; }
 
         private void Awake()
         {
@@ -41,6 +43,20 @@ namespace Spark
         private void OnDestroy()
         {
             Cleanup();
+        }
+
+        private void LateUpdate()
+        {
+            if (!Holder) { return; }
+
+            Spline spline = splineContainer.Spline;
+            int lastIndex = spline.Count - 1;
+
+            BezierKnot holderKnot = spline[lastIndex];
+            holderKnot.Position = Holder.transform.position;
+            spline.SetKnot(lastIndex, holderKnot);
+
+            splineExtrude.Rebuild();
         }
 
         public bool Connect(WireEnd wireEnd, Terminal terminal)
@@ -89,7 +105,10 @@ namespace Spark
 
         public bool DisconnectFully()
         {
-            return Disconnect(WireEnd.A) && Disconnect(WireEnd.B);
+            bool disconnectedA = Disconnect(WireEnd.A);
+            bool disconnectedB = Disconnect(WireEnd.B);
+
+            return disconnectedA && disconnectedB;
         }
 
         public bool TryGetEnd(Terminal terminal, out WireEnd wireEnd)

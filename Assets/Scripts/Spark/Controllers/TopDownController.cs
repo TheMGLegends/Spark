@@ -91,12 +91,16 @@ namespace Spark
             topDown.Player.Enable();
             topDown.Player.Interact.performed += OnInteract;
             topDown.Player.SecondaryInteract.performed += OnSecondaryInteract;
+            topDown.Player.Place.performed += OnPlace;
+            topDown.Player.ToggleBuildMode.performed += OnToggleBuildMode;
             topDown.Player.HotbarSelect.performed += OnHotbarSelect;
         }
 
         private void OnDisable()
         {
             topDown.Player.HotbarSelect.performed -= OnHotbarSelect;
+            topDown.Player.ToggleBuildMode.performed -= OnToggleBuildMode;
+            topDown.Player.Place.performed -= OnPlace;
             topDown.Player.SecondaryInteract.performed -= OnSecondaryInteract;
             topDown.Player.Interact.performed -= OnInteract;
             topDown.Player.Disable();

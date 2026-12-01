@@ -1,51 +1,78 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.Splines;
 
 namespace Spark
 {
     public class Player : MonoBehaviour
     {
-        [SerializeField] private List<GameObject> hotbarItems = new();
+        [SerializeField] private Vector3 heldItemOffset = Vector3.zero;
+        [SerializeField] private List<GameObject> placeableItems = new();
+        [SerializeField] private List<GameObject> usableItems = new();
 
-        private int selectedHotbarSlotIndex = 0;
+        private int selectedPlaceableItemsIndex = 0;
+        private int selectedUsableItemsIndex = 0;
 
-        public event Action<string> OnHotbarSlotSelected;
+        private new Camera camera;
 
-        public GameObject HeldItem { get; set; }
-        public GameObject HeldItemType => hotbarItems[selectedHotbarSlotIndex];
-        public string HeldItemName => hotbarItems[selectedHotbarSlotIndex].name;
+        public event Action<int, bool> OnHotbarSlotSelected;
+        public event Action<bool> OnBuildModeChanged;
+
+        public bool IsBuildModeEnabled { get; private set; }
+        public int SelectedPlaceableItemsIndex => selectedPlaceableItemsIndex;
+        public int SelectedUsableItemsIndex => selectedUsableItemsIndex;
+        public GameObject HeldItem { get; private set; }
+        public GameObject HeldItemType
+        {
+            get
+            {
+                List<GameObject> items = IsBuildModeEnabled ? placeableItems : usableItems;
+                int index = IsBuildModeEnabled ? selectedPlaceableItemsIndex : selectedUsableItemsIndex;
+
+                return index >= 0 && index < items.Count ? items[index] : null;
+            }
+        }
+
+        public IReadOnlyList<GameObject> PlaceableItems => placeableItems;
+        public IReadOnlyList<GameObject> UsableItems => usableItems;
 
         private void Start()
         {
+            camera = Camera.main;
             SelectHotbarSlot(0);
         }
 
-        private void LateUpdate()
+        public void ToggleBuildMode()
         {
-            if (TryGetHeldItem(out Wire wire))
-            {
-                Spline spline = wire.SplineContainer.Spline;
-                int lastIndex = spline.Count - 1;
-
-                BezierKnot playerKnot = spline[lastIndex];
-                playerKnot.Position = transform.position;
-                spline.SetKnot(lastIndex, playerKnot);
-
-                wire.SplineExtrude.Rebuild();
-            }
+            IsBuildModeEnabled = !IsBuildModeEnabled;
+            OnBuildModeChanged?.Invoke(IsBuildModeEnabled);
+            SelectHotbarSlot(IsBuildModeEnabled ? selectedPlaceableItemsIndex : selectedUsableItemsIndex);
         }
 
         public void SelectHotbarSlot(int slotIndex)
         {
-            selectedHotbarSlotIndex = Mathf.Clamp(slotIndex, 0, hotbarItems.Count - 1);
-            OnHotbarSlotSelected?.Invoke(HeldItemName);
+            if (HeldItem) { Destroy(HeldItem); }
+
+            if (IsBuildModeEnabled)
+            {
+                selectedPlaceableItemsIndex = placeableItems.Count > 0 ? Mathf.Clamp(slotIndex, 0, placeableItems.Count - 1) : 0;
+                OnHotbarSlotSelected?.Invoke(selectedPlaceableItemsIndex, IsBuildModeEnabled);
+            }
+            else
+            {
+                selectedUsableItemsIndex = usableItems.Count > 0 ? Mathf.Clamp(slotIndex, 0, usableItems.Count - 1) : 0;
+                OnHotbarSlotSelected?.Invoke(selectedUsableItemsIndex, IsBuildModeEnabled);
+            }
+
+            InstantiateHeldItem();
         }
 
-        public bool IsHoldingItemType<T>()
+        public void ReleaseHeldItem()
         {
-            return HeldItemType.TryGetComponent<T>(out _);
+            if (HeldItem) { HeldItem.transform.SetParent(null); }
+            HeldItem = null;
+
+            InstantiateHeldItem();
         }
 
         public bool TryGetHeldItem<T>(out T item)
@@ -59,10 +86,23 @@ namespace Spark
             return false;
         }
 
-        public bool TryInstantiateHeldItem<T>(out T item)
+        public bool IsHoldingItemType<T>()
         {
-            HeldItem = Instantiate(HeldItemType);
-            return TryGetHeldItem(out item);
+            GameObject prefab = HeldItemType;
+            return prefab && prefab.TryGetComponent<T>(out _);
+        }
+
+        private void InstantiateHeldItem()
+        {
+            GameObject prefab = HeldItemType;
+            if (prefab)
+            {
+                HeldItem = Instantiate(prefab, camera ? camera.transform : transform);
+                if (HeldItem) 
+                {
+                    HeldItem.transform.SetLocalPositionAndRotation(heldItemOffset, Quaternion.LookRotation(-Vector3.forward));
+                }
+            }
         }
     }
 }

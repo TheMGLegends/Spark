@@ -31,30 +31,38 @@ namespace Spark
 
         public void OnInteract(Player player)
         {
-            if (!player || IsWireConnected || !player.IsHoldingItemType<Wire>()) { return; }
+            if (!player) { return; }
 
-            Vector3 pointPos = connectionPoint.position;
-            BezierKnot terminalKnot = new(new Unity.Mathematics.float3(pointPos.x, pointPos.y, pointPos.z));
-
-            if (player.TryGetHeldItem(out Wire wire))
+            if (player.TryGetHeldItem(out Multimeter multimeter))
             {
-                wire.Connect(WireEnd.B, this);
-                player.HeldItem = null;
-
-                Spline spline = wire.SplineContainer.Spline;
-                spline.SetKnot(spline.Count - 1, terminalKnot);
-                wire.SplineExtrude.Rebuild();
+                multimeter.TryProbeTerminal(this);
             }
-            else if (player.TryInstantiateHeldItem(out wire))
+            else if (!IsWireConnected && player.TryGetHeldItem(out Wire wire))
             {
-                wire.Connect(WireEnd.A, this);
+                Vector3 pointPos = connectionPoint.position;
+                BezierKnot terminalKnot = new(new Unity.Mathematics.float3(pointPos.x, pointPos.y, pointPos.z));
 
                 Spline spline = wire.SplineContainer.Spline;
-                spline.Add(terminalKnot, TangentMode.AutoSmooth);
+                if (wire.IsPartiallyConnected && wire.Connect(WireEnd.B, this))
+                {
+                    spline.SetKnot(spline.Count - 1, terminalKnot);
+                    wire.SplineExtrude.Rebuild();
 
-                Vector3 playerPos = player.transform.position;
-                BezierKnot playerKnot = new(new Unity.Mathematics.float3(playerPos.x, playerPos.y, playerPos.z));
-                spline.Add(playerKnot, TangentMode.AutoSmooth);
+                    wire.Holder = null;
+                    player.ReleaseHeldItem();
+                }
+                else if (!wire.IsPartiallyConnected && wire.Connect(WireEnd.A, this))
+                {
+                    wire.Holder = player;
+                    wire.transform.SetParent(null);
+                    wire.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+
+                    Vector3 playerPos = player.transform.position;
+                    BezierKnot playerKnot = new(new Unity.Mathematics.float3(playerPos.x, playerPos.y, playerPos.z));
+
+                    spline.Add(terminalKnot);
+                    spline.Add(playerKnot);
+                }
             }
         }
 
@@ -63,7 +71,6 @@ namespace Spark
             if (!player || !IsWireConnected) { return; }
 
             Destroy(connectedWire.gameObject);
-            connectedWire.DisconnectFully();
         }
 
         public bool Attach(Wire wire)

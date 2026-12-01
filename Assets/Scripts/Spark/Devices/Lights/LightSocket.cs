@@ -10,7 +10,7 @@ namespace Spark
         [SerializeField] private Transform connectionPoint;
 
         private Animator animator;
-        private bool canInteract;
+        private bool canInteract = true;
         private static readonly int IsAttachingHash = Animator.StringToHash("isAttaching");
 
         public Lightbulb ConnectedLightbulb => connectedLightbulb;
@@ -21,19 +21,19 @@ namespace Spark
             base.Awake();
 
             animator = GetComponent<Animator>();
-            canInteract = true;
         }
 
         public void OnInteract(Player player)
         {
             if (!player || !canInteract || connectedLightbulb || !player.IsHoldingItemType<Lightbulb>()) { return; }
 
-            if (player.TryInstantiateHeldItem(out Lightbulb lightbulb))
+            if (player.TryGetHeldItem(out Lightbulb lightbulb))
             {
-                lightbulb.gameObject.SetActive(false);
                 if (lightbulb.Connect(this))
                 {
                     canInteract = false;
+                    lightbulb.gameObject.SetActive(false);
+                    player.ReleaseHeldItem();
                     animator.SetBool(IsAttachingHash, true);
                 }
             }
@@ -43,20 +43,23 @@ namespace Spark
         {
             if (!player || !canInteract || !connectedLightbulb) { return; }
 
-            Destroy(connectedLightbulb.gameObject);
             if (connectedLightbulb.Disconnect(this))
             {
+                Destroy(connectedLightbulb.gameObject);
                 canInteract = false;
                 animator.SetBool(IsAttachingHash, false);
             }
         }
 
-        public void OnPlace(RaycastHit hit, Transform playerTransform)
+        public void OnPlace(RaycastHit hit, Player player)
         {
-           Vector3 forward = hit.normal == Vector3.down ? playerTransform.forward :
-                             hit.normal == Vector3.up ? -playerTransform.forward : Vector3.down;
+            if (!player) { return; }
+
+            Vector3 forward = hit.normal == Vector3.down ? player.transform.forward :
+                              hit.normal == Vector3.up ? -player.transform.forward : Vector3.down;
             Vector3 upward = hit.normal;
 
+            player.ReleaseHeldItem();
             transform.SetPositionAndRotation(hit.point, Quaternion.LookRotation(forward, upward));
         }
 
