@@ -4,6 +4,12 @@ using UnityEngine.Splines;
 
 namespace Spark
 {
+    public enum WireEnd
+    {
+        A,
+        B
+    }
+
     [RequireComponent(typeof(SplineContainer))]
     [RequireComponent(typeof(SplineExtrude))]
     public class Wire : MonoBehaviour
