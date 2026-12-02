@@ -123,7 +123,11 @@ namespace Spark
 
         private void Cleanup()
         {
-            DisconnectWire();
+            GameObject wireObject = connectedWire ? connectedWire.gameObject : null;
+            if (DisconnectWire() && wireObject)
+            {
+                Destroy(wireObject);
+            }
         }
     }
 }

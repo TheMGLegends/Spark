@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Spark
 {
-    public class Battery : ElectricalDeviceBase, IPowerSource, IPlaceable
+    public class Battery : ElectricalDeviceBase, IPowerSource, IInteractable, IPlaceable
     {
         private Terminal positiveTerminal;
         private Terminal negativeTerminal;
@@ -10,6 +10,16 @@ namespace Spark
         public Terminal PositiveTerminal => positiveTerminal;
 
         public Terminal NegativeTerminal => negativeTerminal;
+
+        public void OnInteract(Player player)
+        {
+            if (!player) { return; }
+
+            if (player.TryGetHeldItem(out ObjectRemover remover))
+            {
+                remover.RemoveObject(gameObject);
+            }
+        }
 
         public void OnPlace(RaycastHit hit, Player player)
         {

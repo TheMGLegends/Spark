@@ -44,7 +44,7 @@ GameObject:
   - component: {fileID: 3676371111770037304}
   - component: {fileID: 4069454679863270308}
   - component: {fileID: 4107337038571814498}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Battery
   m_TagString: Untagged
   m_Icon: {fileID: 0}

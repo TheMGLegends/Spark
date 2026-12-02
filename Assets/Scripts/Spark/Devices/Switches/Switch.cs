@@ -22,9 +22,18 @@ namespace Spark
 
         public void OnInteract(Player player)
         {
-            animator.SetTrigger(IsSwitchingHash);
-            isClosed = !isClosed;
-            NotifyInternalConnectivityChanged();
+            if (!player) { return; }
+
+            if (player.TryGetHeldItem(out ObjectRemover remover))
+            {
+                remover.RemoveObject(gameObject);
+            }
+            else
+            {
+                animator.SetTrigger(IsSwitchingHash);
+                isClosed = !isClosed;
+                NotifyInternalConnectivityChanged();
+            }
         }
 
         public override bool CanCurrentPass(Terminal terminalA, Terminal terminalB)

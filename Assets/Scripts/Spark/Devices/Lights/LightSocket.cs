@@ -25,9 +25,13 @@ namespace Spark
 
         public void OnInteract(Player player)
         {
-            if (!player || !canInteract || connectedLightbulb || !player.IsHoldingItemType<Lightbulb>()) { return; }
+            if (!player) { return; }
 
-            if (player.TryGetHeldItem(out Lightbulb lightbulb))
+            if (player.TryGetHeldItem(out ObjectRemover remover))
+            {
+                remover.RemoveObject(gameObject);
+            }
+            else if (player.TryGetHeldItem(out Lightbulb lightbulb) && canInteract && !connectedLightbulb)
             {
                 if (lightbulb.Connect(this))
                 {
@@ -111,7 +115,11 @@ namespace Spark
         {
             base.Cleanup();
 
-            DisconnectLightbulb();
+            GameObject lightbulbObject = connectedLightbulb ? connectedLightbulb.gameObject : null;
+            if (DisconnectLightbulb() && lightbulbObject)
+            {
+                Destroy(lightbulbObject);
+            }
         }
 
         private void OnAnim_LightbulbAttached()
