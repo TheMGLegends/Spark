@@ -8,6 +8,7 @@ namespace Spark
         [SerializeField, ReadOnly] private LightSocket connectedLightSocket;
 
         private new Light light;
+        private MeshRenderer meshRenderer;
 
         public LightSocket ConnectedLightSocket => connectedLightSocket;
         public bool IsLightSocketConnected => connectedLightSocket;
@@ -16,6 +17,9 @@ namespace Spark
         private void Awake()
         {
             light = GetComponent<Light>();
+            meshRenderer = GetComponentInChildren<MeshRenderer>();
+
+            DeactivateLight();
         }
 
         public bool Connect(LightSocket lightSocket)
@@ -43,6 +47,22 @@ namespace Spark
             }
 
             return false;
+        }
+
+        public void ActivateLight()
+        {
+            if (!light || !meshRenderer) { return; }
+
+            light.enabled = true;
+            meshRenderer.material.EnableKeyword("_EMISSION");
+        }
+
+        public void DeactivateLight()
+        {
+            if (!light || !meshRenderer) { return; }
+
+            light.enabled = false;
+            meshRenderer.material.DisableKeyword("_EMISSION");
         }
     }
 }

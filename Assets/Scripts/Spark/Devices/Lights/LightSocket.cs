@@ -47,9 +47,10 @@ namespace Spark
         {
             if (!player || !canInteract || !connectedLightbulb) { return; }
 
+            GameObject lightbulb = connectedLightbulb.gameObject;
             if (connectedLightbulb.Disconnect(this))
             {
-                Destroy(connectedLightbulb.gameObject);
+                Destroy(lightbulb);
                 canInteract = false;
                 animator.SetBool(IsAttachingHash, false);
             }
@@ -101,14 +102,14 @@ namespace Spark
         {
             if (!connectedLightbulb || !connectedLightbulb.Light) { return; }
 
-            connectedLightbulb.Light.enabled = true;
+            connectedLightbulb.ActivateLight();
         }
 
         protected override void OnPowerLost()
         {
             if (!connectedLightbulb || !connectedLightbulb.Light) { return; }
 
-            connectedLightbulb.Light.enabled = false;
+            connectedLightbulb.DeactivateLight();
         }
 
         protected override void Cleanup()
@@ -130,7 +131,7 @@ namespace Spark
 
             if (IsPowered)
             {
-                connectedLightbulb.Light.enabled = true;
+                connectedLightbulb.ActivateLight();
             }
         }
 

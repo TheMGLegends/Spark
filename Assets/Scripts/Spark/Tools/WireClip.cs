@@ -25,7 +25,6 @@ namespace Spark
             }
         }
 
-        // TODO: Rethink using splines for wires, too performance intensive when trying to make it look good
         public void OnInteract(Player player)
         {
             if (!player) { return; }

@@ -349,7 +349,7 @@ MonoBehaviour:
   m_VolumeTrigger: {fileID: 0}
   m_VolumeFrameworkUpdateModeOption: 2
   m_RenderPostProcessing: 1
-  m_Antialiasing: 0
+  m_Antialiasing: 3
   m_AntialiasingQuality: 2
   m_StopNaN: 0
   m_Dithering: 0
@@ -798,7 +798,7 @@ Transform:
   m_GameObject: {fileID: 832575517}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: -6.043, y: 0.731, z: 3.668}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1615,6 +1615,7 @@ MonoBehaviour:
   - {fileID: 4198986967073055571, guid: 329c601d610b67e4383e975b397387c2, type: 3}
   - {fileID: 4141100141328262099, guid: 5699b806120320c4fadb477198b01d87, type: 3}
   - {fileID: 1347638966760921944, guid: 40644aeeac7140a4989734585bd8e0c2, type: 3}
+  - {fileID: 8684674540952018361, guid: 9780e9d762efccc42a4b2e114621e654, type: 3}
   - {fileID: 637523772781462973, guid: f82c49fae247f4046b783b2c63d6109e, type: 3}
   usableItems:
   - {fileID: 210253546832020809, guid: 281fa9c104902b541b378356af7c699a, type: 3}

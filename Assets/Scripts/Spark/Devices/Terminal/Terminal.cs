@@ -104,10 +104,6 @@ namespace Spark
                 owningDevice = electricalDevice as MonoBehaviour;
                 owner = electricalDevice;
             }
-            else
-            {
-                Message.LogError($"{gameObject.name} is a {typeof(Terminal).Name}, therefore it needs to be attached to a parent MonoBehaviour object that implements the {typeof(IElectricalDevice).Name} interface.");
-            }
         }
 
         private void SetConnectionPoint()
