@@ -17,7 +17,7 @@ namespace Spark
         [SerializeField] private LayerMask placeableMask;
         [SerializeField, Min(0.1f)] private float placementDistance = 10.0f;
 
-        protected new Camera camera;
+        protected Camera camera;
         protected Player player;
 
         protected virtual void Awake()

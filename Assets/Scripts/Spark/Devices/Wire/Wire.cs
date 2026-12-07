@@ -16,7 +16,7 @@ namespace Spark
     {
         [SerializeField, ReadOnly] private Terminal terminalA;
         [SerializeField, ReadOnly] private Terminal terminalB;
-        [SerializeField] private CircuitRole wireType;
+        [SerializeField] private CircuitRole wireRole;
 
         private SplineContainer splineContainer;
         private SplineExtrude splineExtrude;
@@ -28,7 +28,7 @@ namespace Spark
         public Terminal TerminalB => terminalB;
         public bool IsFullyConnected => terminalA && terminalB;
         public bool IsPartiallyConnected => terminalA || terminalB;
-        public CircuitRole WireType => wireType;
+        public CircuitRole WireRole => wireRole;
 
         public SplineContainer SplineContainer => splineContainer;
         public SplineExtrude SplineExtrude => splineExtrude;
@@ -152,7 +152,7 @@ namespace Spark
             return wireEnd == WireEnd.A ? terminalB : terminalA;
         }
 
-        private Terminal GetTerminal(WireEnd wireEnd)
+        public Terminal GetTerminal(WireEnd wireEnd)
         {
             return wireEnd == WireEnd.A ? terminalA : terminalB;
         }

@@ -55,7 +55,7 @@ namespace Spark
             int count = 0;
             foreach (Terminal terminal in terminals)
             {
-                if (terminal && terminal.TerminalType == terminalType)
+                if (terminal && terminal.TerminalRole == terminalType)
                 {
                     count++;
                 }
@@ -68,8 +68,8 @@ namespace Spark
         {
             if (!terminals.Contains(terminalA) || !terminals.Contains(terminalB)) { return false; }
 
-            CircuitRole terminalTypeA = terminalA.TerminalType;
-            CircuitRole terminalTypeB = terminalB.TerminalType;
+            CircuitRole terminalTypeA = terminalA.TerminalRole;
+            CircuitRole terminalTypeB = terminalB.TerminalRole;
 
             return (terminalTypeA == CircuitRole.Live && terminalTypeB == CircuitRole.Neutral) ||
                    (terminalTypeA == CircuitRole.Neutral && terminalTypeB == CircuitRole.Live);

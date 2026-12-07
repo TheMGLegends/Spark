@@ -8,7 +8,7 @@ namespace Spark
     {
         [SerializeField, DisplayName("Owner"), ReadOnly] private MonoBehaviour owningDevice;
         [SerializeField, ReadOnly] private Wire connectedWire;
-        [SerializeField] private CircuitRole terminalType;
+        [SerializeField] private CircuitRole terminalRole;
         [SerializeField] private Transform connectionPoint;
 
         private IElectricalDevice owner;
@@ -16,7 +16,8 @@ namespace Spark
         public IElectricalDevice Owner => owner;
         public Wire ConnectedWire => connectedWire;
         public bool IsWireConnected => connectedWire;
-        public CircuitRole TerminalType => terminalType;
+        public CircuitRole TerminalRole => terminalRole;
+        public Transform ConnectionPoint => connectionPoint.transform;
 
         private void Awake()
         {

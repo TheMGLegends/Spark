@@ -49,10 +49,10 @@ namespace Spark
             }
 
             Terminal terminalA = terminals[0];
-            CircuitRole terminalAType = terminalA.TerminalType;
+            CircuitRole terminalAType = terminalA.TerminalRole;
 
             Terminal terminalB = terminals[1];
-            CircuitRole terminalBType = terminalB.TerminalType;
+            CircuitRole terminalBType = terminalB.TerminalRole;
             if (terminalAType == terminalBType)
             {
                 Message.LogError($"{gameObject.name} is a {typeof(Battery).Name}, but has two {terminalAType} terminals. This type of device requires a {CircuitRole.Live} and {CircuitRole.Neutral} terminal.");

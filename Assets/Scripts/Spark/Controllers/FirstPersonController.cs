@@ -10,7 +10,7 @@ namespace Spark
         [SerializeField, Range(0.01f, 1.0f)] private float mouseSensitivity = 0.1f;
         [SerializeField] private Vector2 mouseRange = new(-90.0f, 90.0f);
 
-        private new Rigidbody rigidbody;
+        private Rigidbody rigidbody;
         private IA_FirstPerson firstPerson;
 
         // Movement Settings

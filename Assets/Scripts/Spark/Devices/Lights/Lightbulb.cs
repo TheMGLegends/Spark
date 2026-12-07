@@ -7,7 +7,7 @@ namespace Spark
     {
         [SerializeField, ReadOnly] private LightSocket connectedLightSocket;
 
-        private new Light light;
+        private Light light;
         private MeshRenderer meshRenderer;
 
         public LightSocket ConnectedLightSocket => connectedLightSocket;

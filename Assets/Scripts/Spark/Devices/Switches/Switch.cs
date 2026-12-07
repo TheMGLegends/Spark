@@ -40,7 +40,7 @@ namespace Spark
         {
             return IsClosed && terminalA != terminalB &&
                    terminals.Contains(terminalA) && terminals.Contains(terminalB) &&
-                   terminalA.TerminalType == CircuitRole.Live && terminalB.TerminalType == CircuitRole.Live;
+                   terminalA.TerminalRole == CircuitRole.Live && terminalB.TerminalRole == CircuitRole.Live;
         }
 
         protected override void SetTerminals()

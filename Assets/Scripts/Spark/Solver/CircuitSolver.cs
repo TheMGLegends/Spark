@@ -13,6 +13,9 @@ namespace Spark
 
         public static CircuitSolver Instance { get; private set; }
 
+        public IReadOnlyList<IElectricalDevice> ElectricalDevices => electricalDevices;
+        public IReadOnlyList<Wire> Wires => wires;
+
         public event System.Action OnCircuitChanged;
 
         private void Awake()

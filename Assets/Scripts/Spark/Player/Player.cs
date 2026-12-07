@@ -13,7 +13,7 @@ namespace Spark
         private int selectedPlaceableItemsIndex = 0;
         private int selectedUsableItemsIndex = 0;
 
-        private new Camera camera;
+        private Camera camera;
 
         public event Action<int, bool> OnHotbarSlotSelected;
         public event Action<bool> OnBuildModeChanged;
