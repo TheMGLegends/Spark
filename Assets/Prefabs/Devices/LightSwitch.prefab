@@ -94,6 +94,7 @@ MonoBehaviour:
   isPowered: 0
   terminals: []
   isClosed: 0
+  switchClick: {fileID: 8300000, guid: e93cb572c9a579740976b21f693a6dc8, type: 3}
 --- !u!1 &8186699549314998155
 GameObject:
   m_ObjectHideFlags: 0

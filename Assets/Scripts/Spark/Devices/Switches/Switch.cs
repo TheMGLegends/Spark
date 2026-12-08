@@ -7,6 +7,7 @@ namespace Spark
     public class Switch : ElectricalDeviceBase, IInteractable, IPlaceable, IHoldable
     {
         [SerializeField, ReadOnly] private bool isClosed;
+        [SerializeField] private AudioClip switchClick;
 
         private static readonly int IsSwitchingHash = Animator.StringToHash("isSwitching");
 
@@ -31,6 +32,7 @@ namespace Spark
             }
             else
             {
+                AudioSource.PlayClipAtPoint(switchClick, transform.position);
                 animator.SetTrigger(IsSwitchingHash);
                 isClosed = !isClosed;
                 NotifyInternalConnectivityChanged();
