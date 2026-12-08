@@ -1,8 +1,10 @@
 using UnityEngine;
+using UnityEngine.Animations;
 using UnityEngine.UI;
 
 namespace Spark
 {
+    [RequireComponent(typeof(LookAtConstraint))]
     public class IssueMarker : MonoBehaviour
     {
         [SerializeField] private Image issueIcon;
@@ -10,19 +12,25 @@ namespace Spark
 
         private string message;
 
-        private Camera camera;
+        private LookAtConstraint lookAtConstraint;
 
         private void Awake()
         {
-            camera = Camera.main;
+            lookAtConstraint = GetComponent<LookAtConstraint>();
+
+            Camera camera = Camera.main;
+            if (camera)
+            {
+                ConstraintSource source = new()
+                {
+                    sourceTransform = camera.transform,
+                    weight = 1
+                };
+
+                lookAtConstraint.AddSource(source);
+            }
+
             gameObject.SetActive(false);
-        }
-
-        private void LateUpdate()
-        {
-            if (!camera) { return; }
-
-            transform.rotation = Quaternion.LookRotation(transform.position - camera.transform.position);
         }
 
         public void Initialise(ValidationIssue issue, Sprite icon)
@@ -34,6 +42,7 @@ namespace Spark
             transform.position = issue.Target.position + offset;
 
             gameObject.SetActive(true);
+            lookAtConstraint.constraintActive = true;
         }
     }
 }

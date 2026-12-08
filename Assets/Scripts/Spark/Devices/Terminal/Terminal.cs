@@ -6,7 +6,7 @@ namespace Spark
     [RequireComponent(typeof(BoxCollider))]
     public class Terminal : MonoBehaviour, IInteractable
     {
-        [SerializeField, DisplayName("Owner"), ReadOnly] private MonoBehaviour owningDevice;
+        [SerializeField, DisplayName("Owner"), ReadOnly] private GameObject owningObject;
         [SerializeField, ReadOnly] private Wire connectedWire;
         [SerializeField] private CircuitRole terminalRole;
         [SerializeField] private Transform connectionPoint;
@@ -22,7 +22,6 @@ namespace Spark
         private void Awake()
         {
             SetOwner();
-            SetConnectionPoint();
         }
 
         private void OnDestroy()
@@ -34,35 +33,49 @@ namespace Spark
         {
             if (!player) { return; }
 
-            if (player.TryGetHeldItem(out Multimeter multimeter))
+            if (player.TryGetHeldItem(out IHoldable heldItem))
             {
-                multimeter.TryProbeTerminal(this);
-            }
-            else if (!IsWireConnected && player.TryGetHeldItem(out Wire wire))
-            {
-                Vector3 pointPos = connectionPoint.position;
-                BezierKnot terminalKnot = new(new Unity.Mathematics.float3(pointPos.x, pointPos.y, pointPos.z));
-
-                Spline spline = wire.SplineContainer.Spline;
-                if (wire.IsPartiallyConnected && wire.Connect(WireEnd.B, this))
+                switch (heldItem)
                 {
-                    spline.SetKnot(spline.Count - 1, terminalKnot);
-                    wire.SplineExtrude.Rebuild();
+                    case ObjectRemover remover:
+                        remover.RemoveObject(owningObject);
+                        break;
+                    case Multimeter multimeter:
+                        multimeter.TryProbeTerminal(this);
+                        break;
+                    case Wire wire:
+                    {
+                        if (IsWireConnected) { break; }
 
-                    wire.Holder = null;
-                    player.ReleaseHeldItem();
-                }
-                else if (!wire.IsPartiallyConnected && wire.Connect(WireEnd.A, this))
-                {
-                    wire.Holder = player;
-                    wire.transform.SetParent(null);
-                    wire.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+                        Vector3 pointPos = connectionPoint.position;
+                        BezierKnot terminalKnot = new(new Unity.Mathematics.float3(pointPos.x, pointPos.y, pointPos.z));
 
-                    Vector3 playerPos = player.transform.position;
-                    BezierKnot playerKnot = new(new Unity.Mathematics.float3(playerPos.x, playerPos.y, playerPos.z));
+                        Spline spline = wire.SplineContainer.Spline;
+                        if (!wire.IsPartiallyConnected && wire.Connect(WireEnd.A, this))
+                        {
+                            wire.Holder = player.gameObject;
+                            wire.transform.SetParent(null);
+                            wire.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
 
-                    spline.Add(terminalKnot);
-                    spline.Add(playerKnot);
+                            Vector3 playerPos = player.transform.position;
+                            BezierKnot playerKnot = new(new Unity.Mathematics.float3(playerPos.x, playerPos.y, playerPos.z));
+
+                            spline.Add(terminalKnot);
+                            spline.Add(playerKnot);
+                        }
+                        else if (wire.IsPartiallyConnected && wire.Connect(WireEnd.B, this))
+                        {
+                            spline.SetKnot(spline.Count - 1, terminalKnot);
+                            wire.SplineExtrude.Rebuild();
+
+                            wire.Holder = null;
+                            player.ReleaseHeldItem();
+                        }
+
+                        break;
+                    }
+                    default:
+                        break;
                 }
             }
         }
@@ -71,7 +84,7 @@ namespace Spark
         {
             if (!player || !IsWireConnected) { return; }
 
-            Destroy(connectedWire.gameObject);
+            DestroyWire();
         }
 
         public bool Attach(Wire wire)
@@ -102,23 +115,19 @@ namespace Spark
             IElectricalDevice electricalDevice = GetComponentInParent<IElectricalDevice>();
             if (electricalDevice != null)
             {
-                owningDevice = electricalDevice as MonoBehaviour;
                 owner = electricalDevice;
-            }
-        }
 
-        private void SetConnectionPoint()
-        {
-            if (!owningDevice) { return; }
-
-            if (!connectionPoint)
-            {
-                connectionPoint = owningDevice.transform;
-                Message.LogWarning($"{gameObject.name}'s connectionPoint was not set in the editor, defaulting to {owningDevice.name}'s transform as the connectionPoint.");
+                MonoBehaviour mono = electricalDevice as MonoBehaviour;
+                if (mono) { owningObject = mono.gameObject; }
             }
         }
 
         private void Cleanup()
+        {
+            DestroyWire();
+        }
+
+        private void DestroyWire()
         {
             GameObject wireObject = connectedWire ? connectedWire.gameObject : null;
             if (DisconnectWire() && wireObject)

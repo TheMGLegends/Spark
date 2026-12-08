@@ -17,13 +17,13 @@ namespace Spark
         [SerializeField] private LayerMask placeableMask;
         [SerializeField, Min(0.1f)] private float placementDistance = 10.0f;
 
-        protected Camera camera;
         protected Player player;
+        protected Camera camera;
 
         protected virtual void Awake()
         {
-            camera = Camera.main;
             player = GetComponent<Player>();
+            camera = Camera.main;
         }
 
         protected void OnInteract(InputAction.CallbackContext context)
@@ -100,7 +100,11 @@ namespace Spark
         private bool TryGetHit(float maxDistance, LayerMask layerMask, out RaycastHit hit)
         {
             hit = default;
-            return camera ? Physics.Raycast(camera.transform.position, camera.transform.forward, out hit, maxDistance, layerMask) : false;
+
+            if (!camera || Pointer.current == null) { return false; }
+
+            Ray ray = camera.ScreenPointToRay(Pointer.current.position.ReadValue());
+            return Physics.Raycast(ray, out hit, maxDistance, layerMask);
         }
     }
 }

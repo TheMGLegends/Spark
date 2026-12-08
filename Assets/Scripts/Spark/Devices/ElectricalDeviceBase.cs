@@ -20,10 +20,10 @@ namespace Spark
         [SerializeField, ReadOnly] protected bool isPowered;
         [SerializeField, ReadOnly] protected List<Terminal> terminals = new();
 
+        public event Action<IElectricalDevice> OnInternalConnectivityChanged;
+
         public bool IsPowered => isPowered;
         public IReadOnlyList<Terminal> Terminals => terminals;
-
-        public event Action<IElectricalDevice> OnInternalConnectivityChanged;
 
         protected virtual void Awake()
         {
@@ -50,20 +50,6 @@ namespace Spark
             else { OnPowerLost(); }
         }
 
-        public int GetTerminalCount(CircuitRole terminalType)
-        {
-            int count = 0;
-            foreach (Terminal terminal in terminals)
-            {
-                if (terminal && terminal.TerminalRole == terminalType)
-                {
-                    count++;
-                }
-            }
-
-            return count;
-        }
-
         public virtual bool CanCurrentPass(Terminal terminalA, Terminal terminalB)
         {
             if (!terminals.Contains(terminalA) || !terminals.Contains(terminalB)) { return false; }
@@ -78,16 +64,6 @@ namespace Spark
         protected virtual void OnPowerGained() { }
         protected virtual void OnPowerLost() { }
 
-        protected virtual void SetTerminals()
-        {
-            GetComponentsInChildren(true, terminals);
-
-            if (terminals.Count == 0)
-            {
-                Message.LogWarning($"{gameObject.name} has no terminals attached to it, even though it is a {typeof(IElectricalDevice).Name}, was this intentional?");
-            }
-        }
-
         protected virtual void Cleanup()
         {
             CircuitSolver.Instance.UnregisterElectricalDevice(this);
@@ -101,6 +77,16 @@ namespace Spark
         private void Initialise()
         {
             CircuitSolver.Instance.RegisterElectricalDevice(this);
+        }
+
+        private void SetTerminals()
+        {
+            GetComponentsInChildren(true, terminals);
+
+            if (terminals.Count == 0)
+            {
+                Message.LogWarning($"{gameObject.name} has no terminals attached to it, even though it is a {typeof(IElectricalDevice).Name}!");
+            }
         }
     }
 }

@@ -3,7 +3,6 @@ using UnityEngine;
 
 namespace Spark
 {
-    [RequireComponent(typeof(ValidationRunner))]
     public class IssuePresenter : MonoBehaviour
     {
         [SerializeField] private Dictionary<ElectricalStandardRule, Sprite> issueIcons;
@@ -15,7 +14,11 @@ namespace Spark
 
         private void Awake()
         {
-            validationRunner = GetComponent<ValidationRunner>();
+            validationRunner = FindAnyObjectByType<ValidationRunner>();
+            if (!validationRunner)
+            {
+                Message.LogError($"An {typeof(IssuePresenter).Name} is in the scene, therefore a {typeof(ValidationRunner).Name} is required to be in the scene as well.");
+            }
         }
 
         private void OnDestroy()

@@ -4,14 +4,15 @@ namespace Spark
 {
     [RequireComponent(typeof(BoxCollider))]
     [RequireComponent(typeof(Animator))]
-    public class LightSocket : ElectricalDeviceBase, IInteractable, IPlaceable
+    public class LightSocket : ElectricalDeviceBase, IInteractable, IPlaceable, IHoldable
     {
         [SerializeField, ReadOnly] private Lightbulb connectedLightbulb;
         [SerializeField] private Transform connectionPoint;
 
-        private Animator animator;
-        private bool canInteract = true;
         private static readonly int IsAttachingHash = Animator.StringToHash("isAttaching");
+        private bool canInteract = true;
+
+        private Animator animator;
 
         public Lightbulb ConnectedLightbulb => connectedLightbulb;
         public bool IsLightbulbConnected => connectedLightbulb;
@@ -27,18 +28,27 @@ namespace Spark
         {
             if (!player) { return; }
 
-            if (player.TryGetHeldItem(out ObjectRemover remover))
+            if (player.TryGetHeldItem(out IHoldable heldItem))
             {
-                remover.RemoveObject(gameObject);
-            }
-            else if (player.TryGetHeldItem(out Lightbulb lightbulb) && canInteract && !connectedLightbulb)
-            {
-                if (lightbulb.Connect(this))
+                switch (heldItem)
                 {
-                    canInteract = false;
-                    lightbulb.gameObject.SetActive(false);
-                    player.ReleaseHeldItem();
-                    animator.SetBool(IsAttachingHash, true);
+                    case ObjectRemover remover:
+                        remover.RemoveObject(gameObject);
+                        break;
+                    case Lightbulb lightbulb:
+                    {
+                        if (canInteract && !connectedLightbulb && lightbulb.Connect(this))
+                        {
+                            canInteract = false;
+                            lightbulb.gameObject.SetActive(false);
+                            player.ReleaseHeldItem();
+                            animator.SetBool(IsAttachingHash, true);
+                        }
+
+                        break;
+                    }
+                    default:
+                        break;
                 }
             }
         }
@@ -47,13 +57,7 @@ namespace Spark
         {
             if (!player || !canInteract || !connectedLightbulb) { return; }
 
-            GameObject lightbulb = connectedLightbulb.gameObject;
-            if (connectedLightbulb.Disconnect(this))
-            {
-                Destroy(lightbulb);
-                canInteract = false;
-                animator.SetBool(IsAttachingHash, false);
-            }
+            DestroyLightbulb();
         }
 
         public void OnPlace(RaycastHit hit, Player player)
@@ -102,24 +106,31 @@ namespace Spark
         {
             if (!connectedLightbulb || !connectedLightbulb.Light) { return; }
 
-            connectedLightbulb.ActivateLight();
+            connectedLightbulb.SetActiveState(true);
         }
 
         protected override void OnPowerLost()
         {
             if (!connectedLightbulb || !connectedLightbulb.Light) { return; }
 
-            connectedLightbulb.DeactivateLight();
+            connectedLightbulb.SetActiveState(false);
         }
 
         protected override void Cleanup()
         {
             base.Cleanup();
 
-            GameObject lightbulbObject = connectedLightbulb ? connectedLightbulb.gameObject : null;
-            if (DisconnectLightbulb() && lightbulbObject)
+            DestroyLightbulb();
+        }
+
+        private void DestroyLightbulb()
+        {
+            GameObject lightbulb = connectedLightbulb ? connectedLightbulb.gameObject : null;
+            if (DisconnectLightbulb() && lightbulb)
             {
-                Destroy(lightbulbObject);
+                Destroy(lightbulb);
+                canInteract = false;
+                animator.SetBool(IsAttachingHash, false);
             }
         }
 
@@ -129,10 +140,7 @@ namespace Spark
             connectedLightbulb.transform.SetPositionAndRotation(connectionPoint.position, connectionPoint.rotation);
             connectedLightbulb.gameObject.SetActive(true);
 
-            if (IsPowered)
-            {
-                connectedLightbulb.ActivateLight();
-            }
+            if (IsPowered) { connectedLightbulb.SetActiveState(true); }
         }
 
         private void OnAnim_LightbulbDetached()

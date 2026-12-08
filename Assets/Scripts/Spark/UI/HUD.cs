@@ -12,8 +12,8 @@ namespace Spark
         [SerializeField] private Color selectedSlotColour = Color.white;
         [SerializeField] private Color unselectedSlotColour = Color.black;
 
-        private List<ItemSlot> buildItemSlots = new();
-        private List<ItemSlot> useItemSlots = new();
+        private readonly List<ItemSlot> buildItemSlots = new();
+        private readonly List<ItemSlot> useItemSlots = new();
 
         private int previouslySelectedBuildSlotIndex;
         private int previouslySelectedUseSlotIndex;

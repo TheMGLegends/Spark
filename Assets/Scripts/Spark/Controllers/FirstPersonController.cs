@@ -10,15 +10,13 @@ namespace Spark
         [SerializeField, Range(0.01f, 1.0f)] private float mouseSensitivity = 0.1f;
         [SerializeField] private Vector2 mouseRange = new(-90.0f, 90.0f);
 
-        private Rigidbody rigidbody;
-        private IA_FirstPerson firstPerson;
-
-        // Movement Settings
         private Vector2 moveInput;
-
-        // Look Settings
+        private Vector2 lookInput;
         private float horizontalRotation;
         private float verticalRotation;
+
+        private Rigidbody rigidbody;
+        private IA_FirstPerson firstPerson;
 
 #if UNITY_EDITOR
         private void OnValidate()
@@ -75,12 +73,13 @@ namespace Spark
 
         private void Update()
         {
-            GetMoveInput();
+            GetInputs();
         }
 
         private void FixedUpdate()
         {
             OnMove();
+            OnRotate();
         }
 
         private void LateUpdate()
@@ -94,23 +93,28 @@ namespace Spark
             rigidbody.linearVelocity = moveDirection.normalized * movementSpeed;
         }
 
+        private void OnRotate()
+        {
+            rigidbody.MoveRotation(Quaternion.Euler(0.0f, horizontalRotation, 0.0f));
+        }
+
         private void OnLook()
         {
             if (!camera) { return; }
 
-            Vector2 lookInput = firstPerson.Player.Look.ReadValue<Vector2>();
-
             horizontalRotation += lookInput.x * mouseSensitivity;
-            rigidbody.MoveRotation(Quaternion.Euler(0.0f, horizontalRotation, 0.0f));
+            horizontalRotation = Mathf.Repeat(horizontalRotation, 360.0f);
 
             verticalRotation -= lookInput.y * mouseSensitivity;
             verticalRotation = Mathf.Clamp(verticalRotation, mouseRange.x, mouseRange.y);
+
             camera.transform.rotation = Quaternion.Euler(verticalRotation, horizontalRotation, 0.0f);
         }
 
-        private void GetMoveInput()
+        private void GetInputs()
         {
             moveInput = firstPerson.Player.Move.ReadValue<Vector2>();
+            lookInput = firstPerson.Player.Look.ReadValue<Vector2>();
         }
     }
 }

@@ -94,14 +94,12 @@ namespace Spark
 
         private void InstantiateHeldItem()
         {
-            GameObject prefab = HeldItemType;
-            if (prefab)
+            if (!camera || !HeldItemType) { return; }
+
+            HeldItem = Instantiate(HeldItemType, camera.transform);
+            if (HeldItem)
             {
-                HeldItem = Instantiate(prefab, camera ? camera.transform : transform);
-                if (HeldItem) 
-                {
-                    HeldItem.transform.SetLocalPositionAndRotation(heldItemOffset, Quaternion.LookRotation(-Vector3.forward));
-                }
+                HeldItem.transform.SetLocalPositionAndRotation(heldItemOffset, Quaternion.LookRotation(-Vector3.forward));
             }
         }
     }

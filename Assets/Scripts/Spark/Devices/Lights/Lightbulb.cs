@@ -3,9 +3,13 @@ using UnityEngine;
 namespace Spark
 {
     [RequireComponent(typeof(Light))]
-    public class Lightbulb : MonoBehaviour
+    public class Lightbulb : MonoBehaviour, IHoldable
     {
         [SerializeField, ReadOnly] private LightSocket connectedLightSocket;
+        [SerializeField] private Material glowMaterial;
+        [SerializeField] private Material noGlowMaterial;
+
+        private bool isActive;
 
         private Light light;
         private MeshRenderer meshRenderer;
@@ -18,8 +22,6 @@ namespace Spark
         {
             light = GetComponent<Light>();
             meshRenderer = GetComponentInChildren<MeshRenderer>();
-
-            DeactivateLight();
         }
 
         public bool Connect(LightSocket lightSocket)
@@ -49,20 +51,13 @@ namespace Spark
             return false;
         }
 
-        public void ActivateLight()
+        public void SetActiveState(bool active)
         {
-            if (!light || !meshRenderer) { return; }
+            if (!light || !meshRenderer || isActive == active) { return; }
 
-            light.enabled = true;
-            meshRenderer.material.EnableKeyword("_EMISSION");
-        }
-
-        public void DeactivateLight()
-        {
-            if (!light || !meshRenderer) { return; }
-
-            light.enabled = false;
-            meshRenderer.material.DisableKeyword("_EMISSION");
+            isActive = active;
+            light.enabled = isActive;
+            meshRenderer.sharedMaterial = isActive ? glowMaterial : noGlowMaterial;
         }
     }
 }

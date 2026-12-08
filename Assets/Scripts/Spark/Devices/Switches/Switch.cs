@@ -4,12 +4,13 @@ namespace Spark
 {
     [RequireComponent(typeof(BoxCollider))]
     [RequireComponent(typeof(Animator))]
-    public class Switch : ElectricalDeviceBase, IInteractable, IPlaceable
+    public class Switch : ElectricalDeviceBase, IInteractable, IPlaceable, IHoldable
     {
         [SerializeField, ReadOnly] private bool isClosed;
 
-        private Animator animator;
         private static readonly int IsSwitchingHash = Animator.StringToHash("isSwitching");
+
+        private Animator animator;
 
         public bool IsClosed => isClosed;
 
@@ -41,25 +42,6 @@ namespace Spark
             return IsClosed && terminalA != terminalB &&
                    terminals.Contains(terminalA) && terminals.Contains(terminalB) &&
                    terminalA.TerminalRole == CircuitRole.Live && terminalB.TerminalRole == CircuitRole.Live;
-        }
-
-        protected override void SetTerminals()
-        {
-            base.SetTerminals();
-
-            int liveTerminalsCount = GetTerminalCount(CircuitRole.Live);
-            if (liveTerminalsCount != 2)
-            {
-                Message.LogError($"{gameObject.name} is a {typeof(Switch).Name}, meaning it requires two {CircuitRole.Live} terminals. Currently there {liveTerminalsCount} on the {typeof(Switch).Name}.");
-                return;
-            }
-
-            int neutralTerminalsCount = GetTerminalCount(CircuitRole.Neutral);
-            if (neutralTerminalsCount != 0)
-            {
-                Message.LogError($"{gameObject.name} is a {typeof(Switch).Name}, but has {neutralTerminalsCount} {CircuitRole.Neutral} terminals. This type of device requires two {CircuitRole.Live} terminals and optionally a {CircuitRole.Earth} terminal.");
-                return;
-            }
         }
     }
 }

@@ -4,13 +4,11 @@ namespace Spark
 {
     public interface IPlaceable
     {
-#pragma warning disable IDE1006 // Naming Styles
         Transform transform { get; }
-#pragma warning restore IDE1006 // Naming Styles
 
         public void OnPlace(RaycastHit hit, Player player)
         {
-            if (!transform || !player) { return; }
+            if (!player || !transform) { return; }
 
             Vector3 forward = hit.normal;
             Vector3 upward = hit.normal == Vector3.up ? player.transform.forward :

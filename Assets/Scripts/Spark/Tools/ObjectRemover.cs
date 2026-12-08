@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Spark
 {
-    public class ObjectRemover : MonoBehaviour
+    public class ObjectRemover : MonoBehaviour, IHoldable
     {
         public void RemoveObject(GameObject gameObject)
         {

@@ -3,7 +3,7 @@ using UnityEngine.Splines;
 
 namespace Spark
 {
-    public class WireClip : MonoBehaviour, IInteractable, IPlaceable
+    public class WireClip : MonoBehaviour, IInteractable, IPlaceable, IHoldable
     {
         [SerializeField, ReadOnly] private Wire attachedWire;
         [SerializeField] private Transform connectionPoint;
@@ -29,20 +29,32 @@ namespace Spark
         {
             if (!player) { return; }
 
-            if (player.TryGetHeldItem(out ObjectRemover remover))
+            if (player.TryGetHeldItem(out IHoldable heldItem))
             {
-                remover.RemoveObject(gameObject);
-            }
-            else if (player.TryGetHeldItem(out Wire wire) && !IsWireAttached)
-            {
-                Vector3 pointPos = connectionPoint.position;
-                attachedKnot = new(new Unity.Mathematics.float3(pointPos.x, pointPos.y, pointPos.z));
+                switch (heldItem)
+                {
+                    case ObjectRemover remover:
+                        remover.RemoveObject(gameObject);
+                        break;
+                    case Wire wire:
+                    {
+                        if (!IsWireAttached)
+                        {
+                            Vector3 pointPos = connectionPoint.position;
+                            attachedKnot = new(new Unity.Mathematics.float3(pointPos.x, pointPos.y, pointPos.z));
 
-                Spline spline = wire.SplineContainer.Spline;
-                spline.Insert(spline.Count - 1, attachedKnot);
-                wire.SplineExtrude.Rebuild();
+                            Spline spline = wire.SplineContainer.Spline;
+                            spline.Insert(spline.Count - 1, attachedKnot);
+                            wire.SplineExtrude.Rebuild();
 
-                attachedWire = wire;
+                            attachedWire = wire;
+                        }
+
+                        break;
+                    }
+                    default:
+                        break;
+                }
             }
         }
     }

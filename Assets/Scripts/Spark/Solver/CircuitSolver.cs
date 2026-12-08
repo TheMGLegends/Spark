@@ -9,14 +9,13 @@ namespace Spark
         [SerializeField, ReadOnly] private List<Wire> wires = new();
         [SerializeField, ReadOnly] private bool isDirty = true;
 
+        public static CircuitSolver Instance { get; private set; }
         private readonly List<IElectricalDevice> electricalDevices = new();
 
-        public static CircuitSolver Instance { get; private set; }
+        public event System.Action OnCircuitChanged;
 
         public IReadOnlyList<IElectricalDevice> ElectricalDevices => electricalDevices;
         public IReadOnlyList<Wire> Wires => wires;
-
-        public event System.Action OnCircuitChanged;
 
         private void Awake()
         {

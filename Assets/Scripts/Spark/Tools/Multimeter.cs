@@ -3,7 +3,7 @@ using UnityEngine;
 namespace Spark
 {
     [RequireComponent(typeof(AudioSource))]
-    public class Multimeter : MonoBehaviour
+    public class Multimeter : MonoBehaviour, IHoldable
     {
         [SerializeField, ReadOnly] private Terminal terminalA;
         [SerializeField, ReadOnly] private Terminal terminalB;
@@ -12,6 +12,8 @@ namespace Spark
         private GameObject outlineA;
         private GameObject outlineB;
         private AudioSource audioSource;
+
+        public bool BothProbesConnected => terminalA && terminalB;
 
         private void Start()
         {
@@ -30,19 +32,16 @@ namespace Spark
 
         public void TryProbeTerminal(Terminal terminal)
         {
-            if (!terminal || TryRemoveProbe(terminal)) { return; }
-
-            if (!terminalA && terminalB != terminal)
+            if (!terminal || TryRemoveProbe(terminal) || BothProbesConnected) { return; }
+            
+            if (TryCreateOutline(terminal, out GameObject outline))
             {
-                if (TryCreateOutline(terminal, out GameObject outline))
+                if (!terminalA)
                 {
                     terminalA = terminal;
                     outlineA = outline;
                 }
-            }
-            else if (!terminalB && terminalA != terminal)
-            {
-                if (TryCreateOutline(terminal, out GameObject outline))
+                else
                 {
                     terminalB = terminal;
                     outlineB = outline;
@@ -54,14 +53,15 @@ namespace Spark
 
         private bool TryCreateOutline(Terminal terminal, out GameObject outline)
         {
-            if (!outlinePrefab) 
-            { 
-                outline = null; 
-                return false; 
-            }
+            outline = null; 
+
+            if (!outlinePrefab) { return false; }
 
             outline = Instantiate(outlinePrefab, terminal.transform);
-            outline.transform.SetPositionAndRotation(terminal.transform.position, terminal.transform.rotation);
+            if (outline)
+            {
+                outline.transform.SetPositionAndRotation(terminal.transform.position, terminal.transform.rotation);
+            }
 
             return outline;
         }
@@ -73,6 +73,7 @@ namespace Spark
                 RemoveProbe(ref terminalA, ref outlineA);
                 return true;
             }
+
             if (terminalB == terminal)
             {
                 RemoveProbe(ref terminalB, ref outlineB);

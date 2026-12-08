@@ -42,8 +42,8 @@ Light:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6561997455549471952}
-  m_Enabled: 1
-  serializedVersion: 12
+  m_Enabled: 0
+  serializedVersion: 13
   m_Type: 2
   m_Color: {r: 1, g: 0.92156863, b: 0.50980395, a: 1}
   m_Intensity: 2.5
@@ -95,7 +95,7 @@ Light:
   m_UseBoundingSphereOverride: 0
   m_UseViewFrustumForShadowCasterCull: 1
   m_ForceVisible: 0
-  m_ShadowRadius: 0
+  m_ShapeRadius: 0
   m_ShadowAngle: 0
   m_LightUnit: 1
   m_LuxAtDistance: 1
@@ -113,6 +113,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Spark.Lightbulb
   connectedLightSocket: {fileID: 0}
+  glowMaterial: {fileID: 2100000, guid: 689bda8b7b9e64c4aadeda4c913cb494, type: 2}
+  noGlowMaterial: {fileID: 2100000, guid: 66b72d2cc632fab4e9359d8a9c515e04, type: 2}
 --- !u!114 &3473711257780146528
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -213,7 +215,7 @@ PrefabInstance:
     - target: {fileID: -7511558181221131132, guid: 4989eee8e6923ab4887fd692923d196b, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: 689bda8b7b9e64c4aadeda4c913cb494, type: 2}
+      objectReference: {fileID: 2100000, guid: 66b72d2cc632fab4e9359d8a9c515e04, type: 2}
     - target: {fileID: -7511558181221131132, guid: 4989eee8e6923ab4887fd692923d196b, type: 3}
       propertyPath: 'm_Materials.Array.data[1]'
       value: 

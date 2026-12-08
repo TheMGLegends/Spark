@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Spark
 {
-    public class CameraFollow : MonoBehaviour
+    public class FollowTarget : MonoBehaviour
     {
         [SerializeField] private Transform target;
 

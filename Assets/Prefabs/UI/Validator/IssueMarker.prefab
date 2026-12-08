@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2891971966281510498}
   - component: {fileID: 4307509429541774447}
+  - component: {fileID: 5262742760857752629}
   m_Layer: 0
   m_Name: IssueMarker
   m_TagString: Untagged
@@ -47,6 +48,24 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Spark.IssueMarker
   issueIcon: {fileID: 3188222014456880881}
   offset: {x: 0, y: 0, z: 0}
+--- !u!1183024399 &5262742760857752629
+LookAtConstraint:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4614741832767033937}
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Weight: 1
+  m_RotationAtRest: {x: 0, y: 0, z: 0}
+  m_RotationOffset: {x: 0, y: 0, z: 0}
+  m_Roll: 0
+  m_WorldUpObject: {fileID: 0}
+  m_UseUpObject: 0
+  m_Active: 0
+  m_IsLocked: 0
+  m_Sources: []
 --- !u!1 &4637885927987339949
 GameObject:
   m_ObjectHideFlags: 0
@@ -215,7 +234,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 1588164712279795354, guid: eed231c2dbf942048930dadc91e7659d, type: 3}
+  m_Sprite: {fileID: 0}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1

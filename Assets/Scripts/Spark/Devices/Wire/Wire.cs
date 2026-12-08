@@ -12,7 +12,7 @@ namespace Spark
 
     [RequireComponent(typeof(SplineContainer))]
     [RequireComponent(typeof(SplineExtrude))]
-    public class Wire : MonoBehaviour
+    public class Wire : MonoBehaviour, IHoldable
     {
         [SerializeField, ReadOnly] private Terminal terminalA;
         [SerializeField, ReadOnly] private Terminal terminalB;
@@ -32,7 +32,7 @@ namespace Spark
 
         public SplineContainer SplineContainer => splineContainer;
         public SplineExtrude SplineExtrude => splineExtrude;
-        public Player Holder { get; set; }
+        public GameObject Holder { get; set; }
 
         private void Awake()
         {

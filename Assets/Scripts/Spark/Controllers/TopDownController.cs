@@ -18,15 +18,12 @@ namespace Spark
         [Header("General Settings")]
         [SerializeField, Range(0.0f, 1.0f)] private float smoothTime = 0.25f;
 
-        private IA_TopDown topDown;
-
-        // Zoom Settings
         private float targetZoom;
         private float zoomVelocity;
-
-        // Speed Adjustment Settings
         private float targetSpeed;
         private float speedVelocity;
+
+        private IA_TopDown topDown;
 
 #if UNITY_EDITOR
         private void OnValidate()

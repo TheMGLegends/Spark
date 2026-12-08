@@ -103,6 +103,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Spark.Battery
   isPowered: 0
   terminals: []
+  positiveTerminal: {fileID: 8852227709959149699}
+  negativeTerminal: {fileID: 509651429106795720}
 --- !u!1001 &503274701513103644
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -272,6 +274,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 3109481243615223690, guid: cd28a20d7ed652447b5d7cc5b746c93f, type: 3}
   m_PrefabInstance: {fileID: 1162301810078940104}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &8852227709959149699 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 7707978270363378507, guid: cd28a20d7ed652447b5d7cc5b746c93f, type: 3}
+  m_PrefabInstance: {fileID: 1162301810078940104}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d1107b4ecfcc8764e845600ee2309cd1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Spark.Terminal
 --- !u!1001 &6437179480304114356
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -354,6 +367,17 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: ee7930a443410464986b571a387ee2d3, type: 3}
+--- !u!114 &509651429106795720 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6793629357037035132, guid: ee7930a443410464986b571a387ee2d3, type: 3}
+  m_PrefabInstance: {fileID: 6437179480304114356}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d1107b4ecfcc8764e845600ee2309cd1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Spark.Terminal
 --- !u!4 &5101875329567488009 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 2276838121813779133, guid: ee7930a443410464986b571a387ee2d3, type: 3}
